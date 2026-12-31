@@ -4,26 +4,33 @@
   "repository": "AbstractEyes/8.8.8-antigravity",
   "branch": "edition-01",
   "title": "8.8.8 Antigravity Phased Arrivals (15m Day 1 -> 1h Day 2+)",
-  "is_enabled": false,
+  "is_enabled": true,
   "phases": [
     {
       "name": "day-1-fast",
+      "trigger_id": "24c27d7a-cc8d-5d76-bf6e-f464191b12f0",
+      "state": "active",
+      "conversation": "new",
       "slots": "000001-000095",
       "cron": "1,16,31,46 * * * *",
       "timezone": "UTC",
-      "start_time": "2026-12-31T21:45:00Z",
+      "created_at": "2026-12-31T22:15:20Z",
       "end_time": "2027-01-01T21:29:00Z"
     },
     {
       "name": "day-2-hourly",
+      "trigger_id": "40120475-7dea-5713-aafe-53cd7e8c33ea",
+      "state": "active",
+      "conversation": "new",
       "slots": "000096+",
       "cron": "31 * * * *",
       "timezone": "UTC",
+      "created_at": "2026-12-31T22:15:21Z",
       "start_time": "2027-01-01T21:30:00Z"
     }
   ],
   "model_selection_rng": "automation/modesto_rng.py",
-  "recorded_at": "2026-12-31T21:44:15Z",
-  "note": "create_trigger failed at setup (TriggerService failed_precondition: owner holds no valid offline OAuth grant). Authorize Automations in the Antigravity sidebar to enable both triggers.",
+  "recorded_at": "2026-12-31T22:15:30Z",
+  "note": "Both phased triggers created and active. Creation does not assert any future scheduled run has executed; consult turns and Antigravity Automations run history.",
   "automated_run_verified_at_creation": false
 }
