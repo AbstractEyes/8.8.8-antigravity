@@ -8,29 +8,31 @@
   "phases": [
     {
       "name": "day-1-fast",
-      "trigger_id": "24c27d7a-cc8d-5d76-bf6e-f464191b12f0",
+      "trigger_id": "1ffd7594-954c-51b6-8750-8b07c919fad3",
       "state": "active",
-      "conversation": "new",
+      "conversation": "current",
+      "skip_if_still_running": true,
       "slots": "000001-000095",
       "cron": "1,16,31,46 * * * *",
       "timezone": "UTC",
-      "created_at": "2026-12-31T22:15:20Z",
+      "created_at": "2026-12-31T23:31:19Z",
       "end_time": "2027-01-01T21:29:00Z"
     },
     {
       "name": "day-2-hourly",
-      "trigger_id": "40120475-7dea-5713-aafe-53cd7e8c33ea",
+      "trigger_id": "5895a64e-a290-5666-a8fa-bdaeff9903a6",
       "state": "active",
-      "conversation": "new",
+      "conversation": "current",
+      "skip_if_still_running": true,
       "slots": "000096+",
       "cron": "31 * * * *",
       "timezone": "UTC",
-      "created_at": "2026-12-31T22:15:21Z",
+      "created_at": "2026-12-31T23:31:20Z",
       "start_time": "2027-01-01T21:30:00Z"
     }
   ],
   "model_selection_rng": "automation/modesto_rng.py",
-  "recorded_at": "2026-12-31T22:15:30Z",
-  "note": "Both phased triggers created and active. Creation does not assert any future scheduled run has executed; consult turns and Antigravity Automations run history.",
+  "recorded_at": "2026-12-31T23:31:30Z",
+  "note": "Both phased triggers recreated with resume_current_conversation=true so scheduled arrivals run inside the single project-scoped controller conversation and spawn a fresh blind isolated_artist subagent per slot (killed immediately after capture). Creation does not assert any future scheduled run has executed; consult turns and Antigravity Automations run history.",
   "automated_run_verified_at_creation": false
 }
