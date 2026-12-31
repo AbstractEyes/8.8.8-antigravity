@@ -1,0 +1,61 @@
+{
+  "action": {
+    "action": "stroke",
+    "opacity": 0.8,
+    "path": [
+      [
+        0.22,
+        0.34
+      ],
+      [
+        0.39,
+        0.26
+      ],
+      [
+        0.58,
+        0.3
+      ],
+      [
+        0.67,
+        0.44
+      ],
+      [
+        0.59,
+        0.61
+      ],
+      [
+        0.43,
+        0.57
+      ],
+      [
+        0.46,
+        0.43
+      ],
+      [
+        0.8,
+        0.64
+      ]
+    ],
+    "target": 140,
+    "width_pixels": 32
+  },
+  "after_pixel_sha256": "5257f27a28a6a621475596edb39bd992e1550f83134da143888d50161b5a3fa3",
+  "base_revision": "faac426523f14ce278cc82963079b8a93234b8f48f46aefd221b29bb41470835",
+  "before_pixel_sha256": "a306171a1816b1c7e2c1e2a7d838d970bb060388bbf1388cef10821ef0d61909",
+  "changed_pixels": 48246,
+  "channel": "red",
+  "charter": "8.8.8/charter/v1",
+  "cycle": 0,
+  "deadline": "2026-12-31T22:00:00.000000Z",
+  "fault": null,
+  "footprint_pixels": 48248,
+  "observed_at": "2026-12-31T21:48:33.000000Z",
+  "provenance": "Antigravity blind arrival (15m Day 1); model=pro; modesto_weather_sha256=1327d658bbda691e; seed_sha256=941b63eca55c7045; weather=Cloudy 12.4C 87%RH 1009.0hPa; blind_artist=a964232c8dbd72d530d87cfef81863db",
+  "renderer": "integer-grid-4x4-v1",
+  "result_revision": "af2b01debe6530c4512f5e9c1c0d4ff47e9032230b4e0683efb923b4d9eb4832",
+  "scheduled_for": "2026-12-31T21:45:00.000000Z",
+  "schema": "8.8.8/turn/v1",
+  "slot": 1,
+  "slot_in_cycle": 1,
+  "status": "stroke"
+}
