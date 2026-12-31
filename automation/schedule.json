@@ -1,15 +1,29 @@
 {
   "schema": "8.8.8/schedule-receipt/1",
-  "provider": "ChatGPT Automations",
-  "title": "8.8.8 hourly artist",
-  "is_enabled": true,
-  "schedule": "BEGIN:VEVENT\nDTSTART;TZID=America/Chicago:20261201T200000\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=0;BYSECOND=0\nEND:VEVENT",
-  "timing_mode": "exact_schedule",
-  "timezone": "America/Chicago",
-  "next_run_time_at_creation": "2026-12-01T20:00:00-06:00",
-  "created_at": "2026-12-02T00:54:14.091178+00:00",
-  "environment_selection": "inherited",
-  "environment_details_available": false,
-  "note": "Creation confirmed. This receipt does not assert any future run has executed; consult turns and the automation run record.",
+  "provider": "Antigravity Scheduled Triggers",
+  "repository": "AbstractEyes/8.8.8-antigravity",
+  "branch": "edition-01",
+  "title": "8.8.8 Antigravity Phased Arrivals (15m Day 1 -> 1h Day 2+)",
+  "is_enabled": false,
+  "phases": [
+    {
+      "name": "day-1-fast",
+      "slots": "000001-000095",
+      "cron": "1,16,31,46 * * * *",
+      "timezone": "UTC",
+      "start_time": "2026-12-31T21:45:00Z",
+      "end_time": "2027-01-01T21:29:00Z"
+    },
+    {
+      "name": "day-2-hourly",
+      "slots": "000096+",
+      "cron": "31 * * * *",
+      "timezone": "UTC",
+      "start_time": "2027-01-01T21:30:00Z"
+    }
+  ],
+  "model_selection_rng": "automation/modesto_rng.py",
+  "recorded_at": "2026-12-31T21:44:15Z",
+  "note": "create_trigger failed at setup (TriggerService failed_precondition: owner holds no valid offline OAuth grant). Authorize Automations in the Antigravity sidebar to enable both triggers.",
   "automated_run_verified_at_creation": false
 }

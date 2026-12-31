@@ -60,7 +60,84 @@ def state_revision(state):
     return hashlib.sha256(canonical({k: v for k, v in state.items() if k != "revision"})).hexdigest()
 
 
-def make_state(pixels, epoch, last_slot=-1, last_event=None):
+DEFAULT_PHASES = ({"start_slot": 0, "slot_seconds": 3600},)
+
+
+def validate_schedule_phases(phases):
+    if not isinstance(phases, list) or not phases:
+        raise RuleError("schedule_phases must be a nonempty list")
+    normalized = []
+    prev_start = -1
+    for idx, phase in enumerate(phases):
+        if not isinstance(phase, dict) or set(phase) != {"start_slot", "slot_seconds"}:
+            raise RuleError("each schedule phase requires start_slot and slot_seconds")
+        start_slot = phase["start_slot"]
+        slot_seconds = phase["slot_seconds"]
+        if type(start_slot) is not int or start_slot < 0:
+            raise RuleError("schedule phase start_slot must be a nonnegative integer")
+        if type(slot_seconds) is not int or slot_seconds <= 0:
+            raise RuleError("schedule phase slot_seconds must be a positive integer")
+        if idx == 0 and start_slot != 0:
+            raise RuleError("first schedule phase must start at slot 0")
+        if start_slot <= prev_start:
+            raise RuleError("schedule phase start_slot values must strictly increase")
+        prev_start = start_slot
+        normalized.append({"start_slot": start_slot, "slot_seconds": slot_seconds})
+    return normalized
+
+
+def state_phases(state):
+    raw = state.get("schedule_phases")
+    return validate_schedule_phases(raw) if raw is not None else list(DEFAULT_PHASES)
+
+
+def slot_bounds(state, slot):
+    epoch = iso(state["epoch"])
+    phases = state_phases(state)
+    if slot < 0:
+        secs = phases[0]["slot_seconds"]
+        start = epoch + timedelta(seconds=slot * secs)
+        return start, start + timedelta(seconds=secs), secs
+    offset_secs = 0
+    for idx, phase in enumerate(phases):
+        p_start = phase["start_slot"]
+        p_secs = phase["slot_seconds"]
+        next_start = phases[idx + 1]["start_slot"] if idx + 1 < len(phases) else None
+        if next_start is None or slot < next_start:
+            start = epoch + timedelta(seconds=offset_secs + (slot - p_start) * p_secs)
+            return start, start + timedelta(seconds=p_secs), p_secs
+        offset_secs += (next_start - p_start) * p_secs
+    raise RuleError("unable to compute slot bounds")
+
+
+def slot_at_time(state, now):
+    epoch = iso(state["epoch"])
+    phases = state_phases(state)
+    elapsed = now - epoch
+    if elapsed < timedelta(0):
+        secs = phases[0]["slot_seconds"]
+        slot = elapsed // timedelta(seconds=secs)
+        start = epoch + timedelta(seconds=slot * secs)
+        return slot, start, start + timedelta(seconds=secs), secs
+    cursor = epoch
+    for idx, phase in enumerate(phases):
+        p_start = phase["start_slot"]
+        p_secs = phase["slot_seconds"]
+        step = timedelta(seconds=p_secs)
+        next_start = phases[idx + 1]["start_slot"] if idx + 1 < len(phases) else None
+        if next_start is not None:
+            span = timedelta(seconds=(next_start - p_start) * p_secs)
+            if now >= cursor + span:
+                cursor += span
+                continue
+        rel = (now - cursor) // step
+        slot = p_start + rel
+        start = cursor + rel * step
+        return slot, start, start + step, p_secs
+    raise RuleError("unable to map time to slot")
+
+
+def make_state(pixels, epoch, last_slot=-1, last_event=None, schedule_phases=None):
     state = {
         "schema": SCHEMA, "renderer": RENDERER, "charter": CHARTER,
         "epoch": stamp(iso(epoch)), "width": WIDTH, "height": HEIGHT,
@@ -68,6 +145,8 @@ def make_state(pixels, epoch, last_slot=-1, last_event=None):
         "pixel_sha256": hashlib.sha256(pixels).hexdigest(),
         "pixels_zlib_base64": base64.b64encode(zlib.compress(pixels, 9)).decode("ascii"),
     }
+    if schedule_phases is not None:
+        state["schedule_phases"] = validate_schedule_phases(schedule_phases)
     state["revision"] = state_revision(state)
     return state
 
@@ -83,6 +162,8 @@ def load_state(root):
         raise RuleError("canvas must be 1024 x 1024 RGB8")
     if type(state.get("last_slot")) is not int or state["last_slot"] < -1:
         raise RuleError("invalid last_slot")
+    if state.get("schedule_phases") is not None:
+        validate_schedule_phases(state["schedule_phases"])
     if state.get("revision") != state_revision(state):
         raise RuleError("state revision mismatch")
     iso(state["epoch"])
@@ -101,14 +182,13 @@ def load_state(root):
 
 def slot_info(state, now):
     now = iso(now) if isinstance(now, str) else now
-    epoch = iso(state["epoch"])
-    slot = (now - epoch) // timedelta(hours=1)
-    start = epoch + timedelta(hours=slot)
+    slot, start, deadline, slot_secs = slot_at_time(state, now)
     return {
         "slot": slot, "channel": CHANNELS[(slot % 24) // 8] if slot >= 0 else None,
         "cycle": slot // 24 if slot >= 0 else None,
         "slot_in_cycle": slot % 24 if slot >= 0 else None,
-        "scheduled_for": stamp(start), "deadline": stamp(start + timedelta(hours=1)),
+        "slot_seconds": slot_secs,
+        "scheduled_for": stamp(start), "deadline": stamp(deadline),
         "base_hash": state["revision"], "pixel_sha256": state["pixel_sha256"],
         "last_slot": state["last_slot"], "epoch": state["epoch"],
         "eligible": slot >= 0 and slot > state["last_slot"],
@@ -282,17 +362,20 @@ def materialize(root):
     return {"files": ["state/current.png", "state/current.svg"], "revision": state["revision"]}
 
 
-def initialize(root, epoch):
+def initialize(root, epoch, schedule_phases=None):
     root = Path(root)
     with locked(root):
         if (root / "state/canvas.json").exists():
             raise RuleError("canvas already initialized; reset requires a new edition")
-        state = make_state(bytes(WIDTH * HEIGHT * 3), epoch)
+        state = make_state(bytes(WIDTH * HEIGHT * 3), epoch, schedule_phases=schedule_phases)
         png = png_bytes(bytes(WIDTH * HEIGHT * 3))
         atomic_write(root / "state/current.png", png)
         atomic_write(root / "state/current.svg", svg_bytes(png))
         atomic_write(root / "state/canvas.json", json_bytes(state))
-    return {"files": ["state/current.png", "state/current.svg", "state/canvas.json"], "revision": state["revision"], "epoch": state["epoch"]}
+    result = {"files": ["state/current.png", "state/current.svg", "state/canvas.json"], "revision": state["revision"], "epoch": state["epoch"]}
+    if schedule_phases is not None:
+        result["schedule_phases"] = state["schedule_phases"]
+    return result
 
 
 def resolve(root, slot, base_hash, now, provenance, action=None, fault=None):
@@ -322,6 +405,7 @@ def resolve(root, slot, base_hash, now, provenance, action=None, fault=None):
             new_pixels, stats = render(pixels, action, channel)
         else:
             new_pixels, stats = pixels, {"footprint_pixels": 0, "changed_pixels": 0}
+        phases = state.get("schedule_phases")
         output = {}
         for number in range(state["last_slot"] + 1, slot + 1):
             path = f"turns/{number:06d}.json"
@@ -331,12 +415,12 @@ def resolve(root, slot, base_hash, now, provenance, action=None, fault=None):
             status = ("fault" if fault is not None else action["action"]) if is_target else "fault"
             before_hash = state["pixel_sha256"]
             next_pixels = new_pixels if is_target else pixels
-            start = iso(state["epoch"]) + timedelta(hours=number)
+            start, deadline, _ = slot_bounds(state, number)
             event = {
                 "schema": "8.8.8/turn/v1", "slot": number,
                 "cycle": number // 24, "slot_in_cycle": number % 24,
                 "channel": CHANNELS[(number % 24) // 8], "status": status,
-                "scheduled_for": stamp(start), "deadline": stamp(start + timedelta(hours=1)),
+                "scheduled_for": stamp(start), "deadline": stamp(deadline),
                 "observed_at": stamp(now_time), "base_revision": state["revision"],
                 "before_pixel_sha256": before_hash,
                 "after_pixel_sha256": hashlib.sha256(next_pixels).hexdigest(),
@@ -346,7 +430,7 @@ def resolve(root, slot, base_hash, now, provenance, action=None, fault=None):
                 "renderer": RENDERER, "charter": CHARTER,
                 **(stats if is_target else {"footprint_pixels": 0, "changed_pixels": 0}),
             }
-            state = make_state(next_pixels, state["epoch"], number, {"slot": number, "status": status, "path": path})
+            state = make_state(next_pixels, state["epoch"], number, {"slot": number, "status": status, "path": path}, schedule_phases=phases)
             event["result_revision"] = state["revision"]
             output[path] = json_bytes(event)
             if status != "fault":
@@ -370,6 +454,7 @@ def main(argv=None):
     init = commands.add_parser("init")
     init.add_argument("--root", required=True)
     init.add_argument("--epoch", required=True)
+    init.add_argument("--schedule-phases", default=None, help="Optional JSON array of {start_slot, slot_seconds} phases")
     inspect = commands.add_parser("inspect")
     inspect.add_argument("--root", required=True)
     inspect.add_argument("--now", required=True)
@@ -386,7 +471,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
-            result = initialize(args.root, args.epoch)
+            phases = json.loads(args.schedule_phases) if args.schedule_phases else None
+            result = initialize(args.root, args.epoch, schedule_phases=phases)
         elif args.command == "inspect":
             state, _ = load_state(args.root)
             result = slot_info(state, args.now)

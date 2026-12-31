@@ -155,6 +155,42 @@ class CanvasTests(unittest.TestCase):
         with self.assertRaisesRegex(e.RuleError, "already initialized"):
             e.initialize(self.root, EPOCH)
 
+    def test_phased_schedule_15m_to_1h_transition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            phases = [{"start_slot": 0, "slot_seconds": 900}, {"start_slot": 96, "slot_seconds": 3600}]
+            e.initialize(root, EPOCH, schedule_phases=phases)
+            state, _ = e.load_state(root)
+
+            # Slot 0 is 15 minutes (00:00 -> 00:15)
+            i0 = e.slot_info(state, EPOCH)
+            self.assertEqual((i0["slot"], i0["slot_seconds"], i0["channel"]), (0, 900, "red"))
+            self.assertEqual(i0["deadline"], e.stamp(e.iso(EPOCH) + timedelta(minutes=15)))
+
+            # Slot 95 is the final 15-minute slot of Day 1 (23h45m -> 24h00m, blue)
+            t95 = e.stamp(e.iso(EPOCH) + timedelta(hours=23, minutes=50))
+            i95 = e.slot_info(state, t95)
+            self.assertEqual((i95["slot"], i95["slot_seconds"], i95["channel"]), (95, 900, "blue"))
+            self.assertEqual(i95["deadline"], e.stamp(e.iso(EPOCH) + timedelta(hours=24)))
+
+            # Slot 96 begins Day 2 at hourly cadence (24h00m -> 25h00m, cycle 4 red)
+            t96 = e.stamp(e.iso(EPOCH) + timedelta(hours=24, minutes=30))
+            i96 = e.slot_info(state, t96)
+            self.assertEqual((i96["slot"], i96["slot_seconds"], i96["channel"], i96["cycle"]), (96, 3600, "red", 4))
+            self.assertEqual(i96["deadline"], e.stamp(e.iso(EPOCH) + timedelta(hours=25)))
+
+            # Advancing across the phase boundary preserves schedule_phases and accurate deadlines
+            e.resolve(root, 0, state["revision"], e.stamp(e.iso(EPOCH) + timedelta(minutes=1)), "test", action=stroke())
+            state2, _ = e.load_state(root)
+            self.assertEqual(state2["schedule_phases"], phases)
+            e.resolve(root, 96, state2["revision"], t96, "test", action={"action": "pass"})
+            turn95 = json.loads((root / "turns/000095.json").read_text())
+            turn96 = json.loads((root / "turns/000096.json").read_text())
+            self.assertEqual(turn95["scheduled_for"], e.stamp(e.iso(EPOCH) + timedelta(hours=23, minutes=45)))
+            self.assertEqual(turn95["deadline"], e.stamp(e.iso(EPOCH) + timedelta(hours=24)))
+            self.assertEqual(turn96["scheduled_for"], e.stamp(e.iso(EPOCH) + timedelta(hours=24)))
+            self.assertEqual(turn96["deadline"], e.stamp(e.iso(EPOCH) + timedelta(hours=25)))
+
 
 if __name__ == "__main__":
     unittest.main()

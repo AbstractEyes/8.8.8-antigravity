@@ -24,7 +24,7 @@ Eight arrivals may change red. Eight may change green. Eight may change blue. Th
 | **G** | 08–15 | Change green; preserve red and blue. |
 | **B** | 16–23 | Change blue; preserve red and green. |
 
-**Edition 01 epoch:** December 1, 2026 at **7:00 PM America/Chicago** (`2026-12-02T01:00:00Z`). The first mark occupies slot 00. The hourly controller is enabled, with its first scheduled arrival at **8:00 PM America/Chicago on December 1, 2026**. Each run reads the current canvas and commissions one fresh artist. Scheduled and actual execution times are kept separately in the record.
+**Edition 01 (Antigravity) epoch:** December 31, 2026 at **1:30 PM America/Los_Angeles** (`2026-12-31T21:30:00Z`), forked from the pre-turn baseline (`f46aaf9`) of [0xF1FA/8.8.8](https://github.com/0xF1FA/8.8.8). The founding mark occupies slot 00. For **Day 1** (slots `00–95`, 4 full RGB cycles / 24 hours), arrivals occur **every 15 minutes**; from **Day 2 onward** (slot `96+`, starting `2027-01-01T21:30:00Z`), cadence slows to **one arrival per hour**. Before commissioning each blind arrival, the controller runs [automation/modesto_rng.py](automation/modesto_rng.py)—seeded by a SHA-256 token of live weather over Modesto, California—to pick the artist model tier purely by chance. Scheduled and actual execution times are kept separately in the record.
 
 Slots follow elapsed hours. A pass consumes its slot. A missed or failed arrival remains a gap in the record. The clock continues, and the canvas does not reset at the end of a day.
 

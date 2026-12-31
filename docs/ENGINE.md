@@ -4,13 +4,13 @@ The engine renders and records one externally supplied artist action. It does no
 
 ## Clock and state
 
-Edition one begins at `2026-12-02T01:00:00Z`, which is December 1, 2026 at 7 PM in America/Chicago. Slot zero begins at that instant. Each slot lasts 3,600 elapsed seconds. Slots 0–7 in each 24-slot cycle use red, 8–15 use green, and 16–23 use blue. The canvas persists across cycles.
+Edition one (Antigravity) begins at `2026-12-31T21:30:00Z`, which is December 31, 2026 at 1:30 PM in America/Los_Angeles. Slot zero begins at that instant. Slots `0–95` (Day 1, 4 full RGB cycles / 24 hours) last 900 seconds (15 minutes) each; slots `96+` (Day 2 onward) last 3,600 seconds (1 hour) each. Slots 0–7 in each 24-slot cycle use red, 8–15 use green, and 16–23 use blue. The canvas persists across cycles.
 
 A slot accepts an artist action from its start, inclusive, until its deadline, exclusive. A pass consumes the slot. Faults consume their recorded slots and do not move the color clock. When the controller resolves a later slot, unrecorded intervening slots become `missed_slot` faults.
 
 `state/canvas.json` is the canonical state. It contains:
 
-- The schema, renderer and charter versions, epoch, dimensions, RGB8 format, last resolved slot and last-event pointer.
+- The schema, renderer and charter versions, epoch, optional `schedule_phases`, dimensions, RGB8 format, last resolved slot and last-event pointer.
 - `pixels_zlib_base64`: zlib-compressed, row-major RGB bytes, encoded as Base64. The uncompressed canvas is exactly 3,145,728 bytes.
 - `pixel_sha256`: SHA-256 of those uncompressed bytes.
 - `revision`: SHA-256 of canonical JSON for the entire state except the `revision` field. Canonical JSON sorts keys, uses compact separators and disallows non-finite numbers.
@@ -38,7 +38,8 @@ The examples assume the working directory is the repository root. Obtain `NOW` f
 Initialize a new edition once:
 
 ```sh
-python engine.py init --root . --epoch 2026-12-02T01:00:00Z
+python engine.py init --root . --epoch 2026-12-31T21:30:00Z \
+  --schedule-phases '[{"start_slot":0,"slot_seconds":900},{"start_slot":96,"slot_seconds":3600}]'
 ```
 
 Initialization refuses to replace an existing canonical canvas.
