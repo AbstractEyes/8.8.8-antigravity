@@ -1,0 +1,61 @@
+{
+  "action": {
+    "action": "stroke",
+    "opacity": 0.94,
+    "path": [
+      [
+        0.19,
+        0.27
+      ],
+      [
+        0.36,
+        0.22
+      ],
+      [
+        0.52,
+        0.31
+      ],
+      [
+        0.58,
+        0.49
+      ],
+      [
+        0.47,
+        0.64
+      ],
+      [
+        0.33,
+        0.61
+      ],
+      [
+        0.35,
+        0.47
+      ],
+      [
+        0.74,
+        0.72
+      ]
+    ],
+    "target": 236,
+    "width_pixels": 7
+  },
+  "after_pixel_sha256": "a306171a1816b1c7e2c1e2a7d838d970bb060388bbf1388cef10821ef0d61909",
+  "base_revision": "fc1a1f277814caecdbbe29716d8bf498c3d6aa36fda2dc92c8205d13adb669d7",
+  "before_pixel_sha256": "bbd05cf6097ac9b1f89ea29d2542c1b7b67ee46848393895f5a9e43fa1f621e5",
+  "changed_pixels": 12066,
+  "channel": "red",
+  "charter": "8.8.8/charter/v1",
+  "cycle": 0,
+  "deadline": "2026-12-31T21:45:00.000000Z",
+  "fault": null,
+  "footprint_pixels": 12066,
+  "observed_at": "2026-12-31T21:44:06.000000Z",
+  "provenance": "founding mark: operator-authored in slot 0 by Antigravity; Modesto weather SHA-256 baseline 353be8b649b27365 (Cloudy 11.8C 86%RH 1008.9hPa); subsequent arrivals use fresh blind subagents chosen via automation/modesto_rng.py",
+  "renderer": "integer-grid-4x4-v1",
+  "result_revision": "faac426523f14ce278cc82963079b8a93234b8f48f46aefd221b29bb41470835",
+  "scheduled_for": "2026-12-31T21:30:00.000000Z",
+  "schema": "8.8.8/turn/v1",
+  "slot": 0,
+  "slot_in_cycle": 0,
+  "status": "stroke"
+}
