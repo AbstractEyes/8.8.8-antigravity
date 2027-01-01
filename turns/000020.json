@@ -1,0 +1,37 @@
+{
+  "action": {
+    "action": "stroke",
+    "opacity": 0.5,
+    "path": [
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.55,
+        0.55
+      ]
+    ],
+    "target": 128,
+    "width_pixels": 8
+  },
+  "after_pixel_sha256": "046a8653192e90ea8ce45f9a974641c9ad03460adb84083bed11346f08efb973",
+  "base_revision": "201c7c31cfe7eafb594f81cc855839aecc83a52dbb418d0b0a8e47b103016cfd",
+  "before_pixel_sha256": "59062a173ee10573bc7a5aac4d3623e458f9a0d97e41ce7985e627055acfbc68",
+  "changed_pixels": 726,
+  "channel": "blue",
+  "charter": "8.8.8/charter/v1",
+  "cycle": 0,
+  "deadline": "2027-01-01T02:45:00.000000Z",
+  "fault": null,
+  "footprint_pixels": 727,
+  "observed_at": "2027-01-01T02:32:30.000000Z",
+  "provenance": "Antigravity Internal Trigger (15m Day 1); model=flash_lite; modesto_weather_sha256=75ab10752737; seed_sha256=0703ea6a79b6; blind_artist=e07e607f70d73ab2a1a1033eb9ab1b25",
+  "renderer": "integer-grid-4x4-v1",
+  "result_revision": "3389efaf107f6e5cd341feedd72ba88eb3478420c17676c0d480d0704909ba1b",
+  "scheduled_for": "2027-01-01T02:30:00.000000Z",
+  "schema": "8.8.8/turn/v1",
+  "slot": 20,
+  "slot_in_cycle": 20,
+  "status": "stroke"
+}
